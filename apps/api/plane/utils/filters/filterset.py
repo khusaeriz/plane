@@ -157,6 +157,12 @@ class IssueFilterSet(BaseFilterSet):
     subscriber_id = filters.UUIDFilter(method="filter_subscriber_id")
     subscriber_id__in = UUIDInFilter(method="filter_subscriber_id_in", lookup_expr="in")
 
+    fiscal_year = filters.CharFilter(field_name="fiscal_year")
+    fiscal_year__in = CharInFilter(field_name="fiscal_year", lookup_expr="in")
+
+    chart_of_account = filters.CharFilter(field_name="chart_of_account")
+    chart_of_account__in = CharInFilter(field_name="chart_of_account", lookup_expr="in")
+
     class Meta:
         model = Issue
         fields = {

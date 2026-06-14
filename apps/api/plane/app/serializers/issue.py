@@ -65,6 +65,10 @@ class IssueFlatSerializer(BaseSerializer):
             "sequence_id",
             "sort_order",
             "is_draft",
+            "budget",
+            "fiscal_year",
+            "chart_of_account",
+            "actual_cost",
         ]
 
 
@@ -799,6 +803,10 @@ class IssueSerializer(DynamicBaseSerializer):
             "link_count",
             "is_draft",
             "archived_at",
+            "budget",
+            "fiscal_year",
+            "chart_of_account",
+            "actual_cost",
         ]
         read_only_fields = fields
 
@@ -849,6 +857,10 @@ class IssueListDetailSerializer(serializers.Serializer):
             "updated_by": instance.updated_by_id,
             "is_draft": instance.is_draft,
             "archived_at": instance.archived_at,
+            "budget": instance.budget,
+            "fiscal_year": instance.fiscal_year,
+            "chart_of_account": instance.chart_of_account,
+            "actual_cost": instance.actual_cost,
             # Computed fields
             "cycle_id": instance.cycle_id,
             "module_ids": self.get_module_ids(instance),
@@ -997,6 +1009,10 @@ class IssueVersionDetailSerializer(BaseSerializer):
             "modules",
             "meta",
             "name",
+            "budget",
+            "fiscal_year",
+            "chart_of_account",
+            "actual_cost",
             "last_saved_at",
             "owned_by",
             "created_at",
@@ -1027,3 +1043,21 @@ class IssueDescriptionVersionDetailSerializer(BaseSerializer):
             "updated_by",
         ]
         read_only_fields = ["workspace", "project", "issue"]
+
+
+class IssueTimeEntrySerializer(BaseSerializer):
+    user_detail = UserLiteSerializer(read_only=True, source="user")
+
+    class Meta:
+        from plane.db.models import IssueTimeEntry
+
+        model = IssueTimeEntry
+        fields = "__all__"
+        read_only_fields = [
+            "workspace",
+            "project",
+            "created_by",
+            "updated_by",
+            "created_at",
+            "updated_at",
+        ]

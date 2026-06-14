@@ -18,6 +18,9 @@ from plane.app.views import (
     ProjectAdvanceAnalyticsEndpoint,
     ProjectAdvanceAnalyticsStatsEndpoint,
     ProjectAdvanceAnalyticsChartEndpoint,
+    BudgetAnalyticsEndpoint,
+    BudgetCOAListEndpoint,
+    BudgetFiscalYearListEndpoint,
 )
 
 
@@ -86,5 +89,20 @@ urlpatterns = [
         "workspaces/<str:slug>/projects/<uuid:project_id>/advance-analytics-charts/",
         ProjectAdvanceAnalyticsChartEndpoint.as_view(),
         name="project-advance-analytics-chart",
+    ),
+    path(
+        "workspaces/<str:slug>/budget-analytics/",
+        BudgetAnalyticsEndpoint.as_view(),
+        name="budget-analytics",
+    ),
+    path(
+        "workspaces/<str:slug>/budget-coa-list/",
+        BudgetCOAListEndpoint.as_view(),
+        name="budget-coa-list",
+    ),
+    path(
+        "workspaces/<str:slug>/budget-fiscal-year-list/",
+        BudgetFiscalYearListEndpoint.as_view(),
+        name="budget-fiscal-year-list",
     ),
 ]

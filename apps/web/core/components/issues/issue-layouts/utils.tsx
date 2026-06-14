@@ -122,6 +122,8 @@ export const getGroupByColumns = ({
     assignees: getAssigneeColumns,
     created_by: getCreatedByColumns,
     team_project: getTeamProjectColumns,
+    fiscal_year: () => undefined,
+    chart_of_account: () => undefined,
   };
 
   // Get and return the columns for the specified group by option

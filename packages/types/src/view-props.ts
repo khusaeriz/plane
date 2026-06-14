@@ -23,6 +23,8 @@ export type TIssueGroupByOptions =
   | "module"
   | "target_date"
   | "team_project"
+  | "fiscal_year"
+  | "chart_of_account"
   | null;
 
 export type TIssueOrderByOptions =
@@ -54,7 +56,11 @@ export type TIssueOrderByOptions =
   | "attachment_count"
   | "-attachment_count"
   | "sub_issues_count"
-  | "-sub_issues_count";
+  | "-sub_issues_count"
+  | "budget"
+  | "-budget"
+  | "fiscal_year"
+  | "-fiscal_year";
 
 export type TIssueGroupingFilters = "active" | "backlog";
 
@@ -86,7 +92,10 @@ export type TIssueParams =
   | "issue_type"
   | "layout"
   | "expand"
-  | "filters";
+  | "filters"
+  | "budget"
+  | "fiscal_year"
+  | "chart_of_account";
 
 export type TCalendarLayouts = "month" | "week";
 
@@ -144,6 +153,8 @@ export interface IIssueFilterOptions {
   subscriber?: string[] | null;
   target_date?: string[] | null;
   issue_type?: string[] | null;
+  budget?: string[] | null;
+  fiscal_year?: string[] | null;
 }
 
 export interface IIssueDisplayFilterOptions {
@@ -175,6 +186,9 @@ export interface IIssueDisplayProperties {
   modules?: boolean;
   cycle?: boolean;
   issue_type?: boolean;
+  budget?: boolean;
+  fiscal_year?: boolean;
+  chart_of_account?: boolean;
 }
 
 export type TIssueKanbanFilters = {

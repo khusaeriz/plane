@@ -170,6 +170,10 @@ export class IssueStore implements IIssueStore {
       is_draft: issue?.is_draft,
       is_subscribed: issue?.is_subscribed,
       is_epic: issue?.is_epic,
+      budget: issue?.budget,
+      fiscal_year: issue?.fiscal_year,
+      chart_of_account: issue?.chart_of_account,
+      actual_cost: issue?.actual_cost,
     };
 
     this.rootIssueDetailStore.rootIssueStore.issues.addIssue([issuePayload]);

@@ -37,6 +37,8 @@ export enum EIssueGroupByToServerOptions {
   "created_by" = "created_by",
   // eslint-disable-next-line @typescript-eslint/no-duplicate-enum-values
   "team_project" = "project_id",
+  "fiscal_year" = "fiscal_year",
+  "chart_of_account" = "chart_of_account",
 }
 
 export enum EIssueGroupBYServerToProperty {
@@ -50,6 +52,8 @@ export enum EIssueGroupBYServerToProperty {
   "target_date" = "target_date",
   "project_id" = "project_id",
   "created_by" = "created_by",
+  "fiscal_year" = "fiscal_year",
+  "chart_of_account" = "chart_of_account",
 }
 
 export enum EIssueCommentAccessSpecifier {
@@ -124,6 +128,8 @@ export const ISSUE_GROUP_BY_OPTIONS: {
   { key: "labels", titleTranslationKey: "common.labels" },
   { key: "assignees", titleTranslationKey: "common.assignees" },
   { key: "created_by", titleTranslationKey: "common.created_by" },
+  { key: "fiscal_year", titleTranslationKey: "common.fiscal_year" },
+  { key: "chart_of_account", titleTranslationKey: "common.chart_of_account" },
   { key: null, titleTranslationKey: "common.none" },
 ];
 
@@ -137,6 +143,10 @@ export const ISSUE_ORDER_BY_OPTIONS: {
   { key: "start_date", titleTranslationKey: "common.order_by.start_date" },
   { key: "target_date", titleTranslationKey: "common.order_by.due_date" },
   { key: "-priority", titleTranslationKey: "common.priority" },
+  { key: "budget", titleTranslationKey: "common.budget" },
+  { key: "-budget", titleTranslationKey: "common.budget" },
+  { key: "fiscal_year", titleTranslationKey: "common.fiscal_year" },
+  { key: "-fiscal_year", titleTranslationKey: "common.fiscal_year" },
 ];
 
 export const ISSUE_DISPLAY_PROPERTIES_KEYS: (keyof IIssueDisplayProperties)[] = [
@@ -156,6 +166,9 @@ export const ISSUE_DISPLAY_PROPERTIES_KEYS: (keyof IIssueDisplayProperties)[] = 
   "modules",
   "cycle",
   "issue_type",
+  "budget",
+  "fiscal_year",
+  "chart_of_account",
 ];
 
 export const SUB_ISSUES_DISPLAY_PROPERTIES_KEYS: (keyof IIssueDisplayProperties)[] = [
@@ -208,6 +221,9 @@ export const ISSUE_DISPLAY_PROPERTIES: {
   },
   { key: "modules", titleTranslationKey: "common.module" },
   { key: "cycle", titleTranslationKey: "common.cycle" },
+  { key: "budget", titleTranslationKey: "common.budget" },
+  { key: "fiscal_year", titleTranslationKey: "common.fiscal_year" },
+  { key: "chart_of_account", titleTranslationKey: "common.chart_of_account" },
 ];
 
 export const SPREADSHEET_PROPERTY_LIST: (keyof IIssueDisplayProperties)[] = [

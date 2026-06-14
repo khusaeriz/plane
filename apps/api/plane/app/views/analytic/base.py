@@ -400,6 +400,9 @@ class ProjectStatsEndpoint(BaseAPIView):
             "total_members",
             "total_cycles",
             "total_modules",
+            "budget_total",
+            "total_allocated",
+            "total_actual",
         }
         requested_fields = set(filter(None, fields)) & valid_fields
 
@@ -451,5 +454,89 @@ class ProjectStatsEndpoint(BaseAPIView):
                 .values("count")
             )
 
+        if "total_allocated" in requested_fields:
+            annotations["total_allocated"] = (
+                Issue.issue_objects.filter(project_id=OuterRef("pk"))
+                .order_by()
+                .annotate(total=Func(F("budget"), function="Sum"))
+                .values("total")
+            )
+
+        if "total_actual" in requested_fields:
+            annotations["total_actual"] = (
+                Issue.issue_objects.filter(project_id=OuterRef("pk"))
+                .order_by()
+                .annotate(total=Func(F("actual_cost"), function="Sum"))
+                .values("total")
+            )
+
         projects = projects.annotate(**annotations).values("id", *requested_fields)
         return Response(projects, status=status.HTTP_200_OK)
+
+
+class BudgetAnalyticsEndpoint(BaseAPIView):
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="WORKSPACE")
+    def get(self, request, slug):
+        from django.db.models import Sum
+        group_by = request.GET.get("group_by", "project")
+        coa_code = request.GET.get("coa", "")
+        project_id = request.GET.get("project_id", "")
+        fiscal_year = request.GET.get("fiscal_year", "")
+
+        base = Issue.issue_objects.filter(workspace__slug=slug)
+        if project_id:
+            base = base.filter(project_id=project_id)
+        if coa_code:
+            base = base.filter(chart_of_account=coa_code)
+        if fiscal_year:
+            base = base.filter(fiscal_year=fiscal_year)
+
+        if group_by == "chart_of_account":
+            data = (
+                base.filter(chart_of_account__isnull=False)
+                .values("chart_of_account")
+                .annotate(total=Sum("budget"))
+                .order_by("-total")
+            )
+            return Response(
+                [{"key": d["chart_of_account"], "name": d["chart_of_account"], "value": d["total"] or 0} for d in data],
+                status=status.HTTP_200_OK,
+            )
+
+        data = (
+            base.values("project__name")
+            .annotate(total=Sum("budget"))
+            .order_by("-total")
+        )
+        return Response(
+            [{"key": d["project__name"], "name": d["project__name"], "value": d["total"] or 0} for d in data],
+            status=status.HTTP_200_OK,
+        )
+
+
+class BudgetCOAListEndpoint(BaseAPIView):
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="WORKSPACE")
+    def get(self, request, slug):
+        from plane.db.models import Issue
+
+        coas = (
+            Issue.issue_objects.filter(workspace__slug=slug, chart_of_account__isnull=False)
+            .values_list("chart_of_account", flat=True)
+            .distinct()
+            .order_by("chart_of_account")
+        )
+        return Response(list(coas), status=status.HTTP_200_OK)
+
+
+class BudgetFiscalYearListEndpoint(BaseAPIView):
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="WORKSPACE")
+    def get(self, request, slug):
+        from plane.db.models import Issue
+
+        years = (
+            Issue.issue_objects.filter(workspace__slug=slug, fiscal_year__isnull=False)
+            .values_list("fiscal_year", flat=True)
+            .distinct()
+            .order_by("fiscal_year")
+        )
+        return Response(list(years), status=status.HTTP_200_OK)

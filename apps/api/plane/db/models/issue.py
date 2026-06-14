@@ -42,6 +42,9 @@ def get_default_properties():
         "estimate": True,
         "created_on": True,
         "updated_on": True,
+        "budget": True,
+        "fiscal_year": True,
+        "chart_of_account": True,
     }
 
 
@@ -86,6 +89,9 @@ def get_default_display_properties():
         "state": True,
         "sub_issue_count": True,
         "updated_on": True,
+        "budget": True,
+        "fiscal_year": True,
+        "chart_of_account": True,
     }
 
 
@@ -160,6 +166,10 @@ class Issue(ProjectBaseModel):
     is_draft = models.BooleanField(default=False)
     external_source = models.CharField(max_length=255, null=True, blank=True)
     external_id = models.CharField(max_length=255, blank=True, null=True)
+    budget = models.FloatField(null=True, blank=True)
+    fiscal_year = models.CharField(max_length=10, null=True, blank=True)
+    chart_of_account = models.CharField(max_length=255, null=True, blank=True)
+    actual_cost = models.FloatField(null=True, blank=True)
     type = models.ForeignKey(
         "db.IssueType",
         on_delete=models.SET_NULL,
@@ -696,6 +706,10 @@ class IssueVersion(ProjectBaseModel):
     is_draft = models.BooleanField(default=False)
     external_source = models.CharField(max_length=255, null=True, blank=True)
     external_id = models.CharField(max_length=255, blank=True, null=True)
+    budget = models.FloatField(null=True, blank=True)
+    fiscal_year = models.CharField(max_length=10, null=True, blank=True)
+    chart_of_account = models.CharField(max_length=255, null=True, blank=True)
+    actual_cost = models.FloatField(null=True, blank=True)
     type = models.UUIDField(blank=True, null=True)
     cycle = models.UUIDField(null=True, blank=True)
     modules = ArrayField(models.UUIDField(), blank=True, default=list)
@@ -757,6 +771,10 @@ class IssueVersion(ProjectBaseModel):
                 is_draft=issue.is_draft,
                 external_source=issue.external_source,
                 external_id=issue.external_id,
+                budget=issue.budget,
+                fiscal_year=issue.fiscal_year,
+                chart_of_account=issue.chart_of_account,
+                actual_cost=issue.actual_cost,
                 type=issue.type_id,
                 cycle=cycle_issue.cycle_id if cycle_issue else None,
                 modules=list(Module.objects.filter(issue=issue).values_list("id", flat=True)),
@@ -812,3 +830,28 @@ class IssueDescriptionVersion(ProjectBaseModel):
         except Exception as e:
             log_exception(e)
             return False
+
+
+def get_time_entry_duration_default():
+    return 0
+
+
+class IssueTimeEntry(ProjectBaseModel):
+    issue = models.ForeignKey("db.Issue", on_delete=models.CASCADE, related_name="time_entries")
+    description = models.TextField(blank=True)
+    duration = models.FloatField(default=0)  # in hours
+    date = models.DateField(null=True, blank=True)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="time_entries",
+    )
+
+    class Meta:
+        verbose_name = "Issue Time Entry"
+        verbose_name_plural = "Issue Time Entries"
+        db_table = "issue_time_entries"
+        ordering = ("-created_at",)
+
+    def __str__(self):
+        return f"{self.issue.name} - {self.duration}h"

@@ -114,6 +114,11 @@ export const coreRoutes: RouteConfigEntry[] = [
           ),
         ]),
 
+        // Chart of Accounts
+        layout("./(all)/[workspaceSlug]/(projects)/chart-of-accounts/layout.tsx", [
+          route(":workspaceSlug/chart-of-accounts", "./(all)/[workspaceSlug]/(projects)/chart-of-accounts/page.tsx"),
+        ]),
+
         // Archived Projects
         layout("./(all)/[workspaceSlug]/(projects)/projects/(detail)/archives/layout.tsx", [
           route(
@@ -279,10 +284,10 @@ export const coreRoutes: RouteConfigEntry[] = [
             "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/webhooks/page.tsx"
           ),
           route(
-            ":workspaceSlug/settings/webhooks/:webhookId",
-            "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/webhooks/[webhookId]/page.tsx"
-          ),
-        ]),
+              ":workspaceSlug/settings/webhooks/:webhookId",
+              "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/webhooks/[webhookId]/page.tsx"
+            ),
+          ]),
 
         // --------------------------------------------------------------------
         // PROJECT SETTINGS
@@ -337,6 +342,11 @@ export const coreRoutes: RouteConfigEntry[] = [
             route(
               ":workspaceSlug/settings/projects/:projectId/estimates",
               "./(all)/[workspaceSlug]/(settings)/settings/projects/[projectId]/estimates/page.tsx"
+            ),
+            // Project Chart of Accounts
+            route(
+              ":workspaceSlug/settings/projects/:projectId/chart-of-accounts",
+              "./(all)/[workspaceSlug]/(settings)/settings/projects/[projectId]/chart-of-accounts/page.tsx"
             ),
             // Project Automations
             layout("./(all)/[workspaceSlug]/(settings)/settings/projects/[projectId]/automations/layout.tsx", [

@@ -126,7 +126,9 @@ export type GroupByColumnTypes =
   | "labels"
   | "assignees"
   | "created_by"
-  | "team_project";
+  | "team_project"
+  | "fiscal_year"
+  | "chart_of_account";
 
 export type TGetColumns = {
   isWorkspaceLevel?: boolean;

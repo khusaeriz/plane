@@ -474,6 +474,39 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
       {/* Additional Properties */}
       <WorkItemLayoutAdditionalProperties displayProperties={displayProperties} issue={issue} />
 
+      {/* budget */}
+      <WithDisplayPropertiesHOC
+        displayProperties={displayProperties}
+        displayPropertyKey="budget"
+        shouldRenderProperty={(properties) => !!properties.budget && issue.budget != null}
+      >
+        <div className="flex h-5 flex-shrink-0 items-center justify-center gap-1 overflow-hidden rounded-sm border-[0.5px] border-strong px-2.5 py-1">
+          <span className="text-caption-sm-regular">{typeof issue.budget === "number" ? issue.budget.toLocaleString("id-ID") : issue.budget}</span>
+        </div>
+      </WithDisplayPropertiesHOC>
+
+      {/* fiscal year */}
+      <WithDisplayPropertiesHOC
+        displayProperties={displayProperties}
+        displayPropertyKey="fiscal_year"
+        shouldRenderProperty={(properties) => !!properties.fiscal_year && !!issue.fiscal_year}
+      >
+        <div className="flex h-5 flex-shrink-0 items-center justify-center gap-1 overflow-hidden rounded-sm border-[0.5px] border-strong px-2.5 py-1">
+          <span className="text-caption-sm-regular">{issue.fiscal_year}</span>
+        </div>
+      </WithDisplayPropertiesHOC>
+
+      {/* chart of account */}
+      <WithDisplayPropertiesHOC
+        displayProperties={displayProperties}
+        displayPropertyKey="chart_of_account"
+        shouldRenderProperty={(properties) => !!properties.chart_of_account && !!issue.chart_of_account}
+      >
+        <div className="flex h-5 flex-shrink-0 items-center justify-center gap-1 overflow-hidden rounded-sm border-[0.5px] border-strong px-2.5 py-1">
+          <span className="text-caption-sm-regular">{issue.chart_of_account}</span>
+        </div>
+      </WithDisplayPropertiesHOC>
+
       {/* label */}
       <WithDisplayPropertiesHOC displayProperties={displayProperties} displayPropertyKey="labels">
         <IssuePropertyLabels

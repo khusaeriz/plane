@@ -53,6 +53,10 @@ export type TBaseIssue = {
   label_ids: string[];
   assignee_ids: string[];
   estimate_point: string | null;
+  budget: number | null;
+  fiscal_year: string | null;
+  chart_of_account: string | null;
+  actual_cost: number | null;
 
   sub_issues_count: number;
   attachment_count: number;
@@ -148,6 +152,9 @@ export type TBulkIssueProperties = Pick<
   | "module_ids"
   | "cycle_id"
   | "estimate_point"
+  | "budget"
+  | "fiscal_year"
+  | "chart_of_account"
 >;
 
 export type TBulkOperationsPayload = {
@@ -182,6 +189,9 @@ export interface IPublicIssue extends Pick<
   | "sub_issues_count"
   | "link_count"
   | "estimate_point"
+  | "budget"
+  | "fiscal_year"
+  | "chart_of_account"
 > {
   comments: TIssuePublicComment[];
   reaction_items: IIssuePublicReaction[];

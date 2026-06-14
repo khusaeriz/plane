@@ -418,3 +418,56 @@ class ExportWorkspaceUserActivityEndpoint(BaseAPIView):
         response = HttpResponse(csv_buffer.getvalue(), content_type="text/csv")
         response["Content-Disposition"] = 'attachment; filename="workspace-user-activity.csv"'
         return response
+
+
+class WorkspaceChartOfAccountEndpoint(BaseAPIView):
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="WORKSPACE")
+    def get(self, request, slug):
+        from plane.db.models import ChartOfAccount
+
+        accounts = (
+            ChartOfAccount.objects.filter(workspace__slug=slug)
+            .values("id", "code", "name", "category")
+            .order_by("code")
+        )
+        return Response(list(accounts), status=status.HTTP_200_OK)
+
+    @allow_permission([ROLE.ADMIN], level="WORKSPACE")
+    def post(self, request, slug):
+        from plane.db.models import ChartOfAccount, Workspace, Project
+
+        ws = Workspace.objects.get(slug=slug)
+        proj = Project.objects.filter(workspace=ws).first()
+        if not proj:
+            return Response({"error": "No project found"}, status=status.HTTP_400_BAD_REQUEST)
+        account = ChartOfAccount.objects.create(
+            code=request.data.get("code"),
+            name=request.data.get("name"),
+            category=request.data.get("category", ""),
+            project=proj,
+            workspace=ws,
+            created_by=request.user,
+            updated_by=request.user,
+        )
+        return Response({"id": account.id, "code": account.code, "name": account.name, "category": account.category}, status=status.HTTP_201_CREATED)
+
+    @allow_permission([ROLE.ADMIN], level="WORKSPACE")
+    def patch(self, request, slug, pk=None):
+        from plane.db.models import ChartOfAccount
+
+        account = ChartOfAccount.objects.get(workspace__slug=slug, pk=pk)
+        if "code" in request.data:
+            account.code = request.data["code"]
+        if "name" in request.data:
+            account.name = request.data["name"]
+        if "category" in request.data:
+            account.category = request.data["category"]
+        account.save(update_fields=[k for k in ["code", "name", "category"] if k in request.data])
+        return Response({"code": account.code, "name": account.name, "category": account.category}, status=status.HTTP_200_OK)
+
+    @allow_permission([ROLE.ADMIN], level="WORKSPACE")
+    def delete(self, request, slug, pk=None):
+        from plane.db.models import ChartOfAccount
+
+        ChartOfAccount.objects.get(workspace__slug=slug, pk=pk).delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)

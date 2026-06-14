@@ -29,6 +29,8 @@ export enum EServerGroupByToFilterOptions {
   "target_date" = "target_date",
   "project_id" = "project",
   "created_by" = "created_by",
+  "fiscal_year" = "fiscal_year",
+  "chart_of_account" = "chart_of_account",
 }
 
 export enum EIssueFilterType {

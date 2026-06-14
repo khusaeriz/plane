@@ -33,6 +33,15 @@ export default defineConfig(() => ({
   },
   server: {
     host: "127.0.0.1",
+    proxy: {
+      "/api": "http://localhost:8000",
+      "/auth": "http://localhost:8000",
+      "/uploads": "http://localhost:8000",
+      "/spaces": "http://localhost:8000",
+      "/static": "http://localhost:8000",
+      "/media": "http://localhost:8000",
+      "/god-mode": "http://localhost:8000",
+    },
   },
   // No SSR-specific overrides needed; alias resolves to ESM build
 }));

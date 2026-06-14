@@ -22,9 +22,12 @@ import {
   ParentPropertyIcon,
 } from "@plane/propel/icons";
 import { cn, getDate, renderFormattedPayloadDate, shouldHighlightIssueDueDate } from "@plane/utils";
+// ui
+import { Input } from "@plane/ui";
 // components
 import { DateDropdown } from "@/components/dropdowns/date";
 import { EstimateDropdown } from "@/components/dropdowns/estimate";
+import { ChartOfAccountSelect } from "@/components/dropdowns/chart-of-account";
 import { ButtonAvatars } from "@/components/dropdowns/member/avatar";
 import { MemberDropdown } from "@/components/dropdowns/member/dropdown";
 import { PriorityDropdown } from "@/components/dropdowns/priority";
@@ -208,6 +211,54 @@ export const IssueDetailsSidebar = observer(function IssueDetailsSidebar(props: 
                 />
               </SidebarPropertyListItem>
             )}
+
+            <SidebarPropertyListItem icon={EstimatePropertyIcon} label={t("common.budget")}>
+              <Input
+                type="number"
+                value={issue?.budget ?? ""}
+                onChange={(e) =>
+                  issueOperations.update(workspaceSlug, projectId, issueId, {
+                    budget: e.target.value === "" ? null : Number(e.target.value),
+                  })
+                }
+                disabled={!isEditable}
+                className="h-7.5 w-full text-body-xs-regular"
+                inputSize="xs"
+                placeholder={t("common.budget")}
+              />
+            </SidebarPropertyListItem>
+
+            <SidebarPropertyListItem icon={EstimatePropertyIcon} label={t("common.fiscal_year")}>
+              <select
+                value={issue?.fiscal_year ?? ""}
+                onChange={(e) =>
+                  issueOperations.update(workspaceSlug, projectId, issueId, {
+                    fiscal_year: e.target.value || null,
+                  })
+                }
+                disabled={!isEditable}
+                className="h-7.5 w-full rounded-sm border-[0.5px] border-strong bg-layer-2 text-body-xs-regular px-2 focus:outline-none"
+              >
+                <option value="">{t("common.none")}</option>
+                {Array.from({ length: 7 }, (_, i) => new Date().getFullYear() - 4 + i).map((year) => (
+                  <option key={year} value={String(year)}>
+                    {year}
+                  </option>
+                ))}
+              </select>
+            </SidebarPropertyListItem>
+
+            <SidebarPropertyListItem icon={EstimatePropertyIcon} label={t("common.chart_of_account")}>
+              <ChartOfAccountSelect
+                value={issue?.chart_of_account ?? null}
+                onChange={(val) =>
+                  issueOperations.update(workspaceSlug, projectId, issueId, {
+                    chart_of_account: val,
+                  })
+                }
+                disabled={!isEditable}
+              />
+            </SidebarPropertyListItem>
 
             {projectDetails?.module_view && (
               <SidebarPropertyListItem icon={ModuleIcon} label={t("common.modules")}>

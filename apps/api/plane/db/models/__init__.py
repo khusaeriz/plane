@@ -45,6 +45,7 @@ from .issue import (
     IssueVote,
     IssueVersion,
     IssueDescriptionVersion,
+    IssueTimeEntry,
 )
 from .module import Module, ModuleIssue, ModuleLink, ModuleMember, ModuleUserProperties
 from .notification import EmailNotificationLog, Notification, UserNotificationPreference
@@ -58,6 +59,7 @@ from .project import (
     ProjectNetwork,
     ProjectPublicMember,
     ProjectUserProperty,
+    ChartOfAccount,
 )
 from .session import Session
 from .social_connection import SocialLoginConnection

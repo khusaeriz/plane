@@ -17,6 +17,7 @@ import TotalInsights from "../../total-insights";
 import CreatedVsResolved from "../created-vs-resolved";
 import CustomizedInsights from "../customized-insights";
 import WorkItemsInsightTable from "../workitems-insight-table";
+import { BudgetAnalytics } from "../../overview/budget-analytics";
 
 type Props = {
   fullScreen: boolean;
@@ -81,6 +82,7 @@ export const WorkItemsModalMainContent = observer(function WorkItemsModalMainCon
         <CreatedVsResolved />
         <CustomizedInsights peekView={!fullScreen} isEpic={isEpic} />
         <WorkItemsInsightTable />
+        <BudgetAnalytics projectId={projectDetails?.id} />
       </div>
     </Tab.Group>
   );

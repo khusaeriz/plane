@@ -35,7 +35,7 @@ export const CustomPieChartTooltip = React.memo(function CustomPieChartTooltip(p
             />
             <span className="truncate text-tertiary">{item?.name}:</span>
           </div>
-          <span className="flex-shrink-0 font-medium text-secondary">{item?.value}</span>
+          <span className="flex-shrink-0 font-medium text-secondary">{typeof item?.value === "number" ? item.value.toLocaleString("id-ID") : item?.value}</span>
         </div>
       ))}
     </Card>

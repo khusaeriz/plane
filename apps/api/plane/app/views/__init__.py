@@ -9,6 +9,7 @@ from .project.base import (
     ProjectFavoritesViewSet,
     DeployBoardViewSet,
     ProjectArchiveUnarchiveEndpoint,
+    ChartOfAccountEndpoint,
 )
 
 from .project.invite import (
@@ -41,6 +42,7 @@ from .workspace.base import (
     UserWorkspaceDashboardEndpoint,
     WorkspaceThemeViewSet,
     ExportWorkspaceUserActivityEndpoint,
+    WorkspaceChartOfAccountEndpoint,
 )
 
 from .workspace.draft import WorkspaceDraftIssueViewSet
@@ -126,6 +128,8 @@ from .issue.base import (
     IssueBulkUpdateDateEndpoint,
     IssueMetaEndpoint,
     IssueDetailIdentifierEndpoint,
+    BudgetUtilizationEndpoint,
+    IssueTimeEntryViewSet,
 )
 
 from .issue.activity import IssueActivityEndpoint
@@ -203,6 +207,9 @@ from .analytic.base import (
     ExportAnalyticsEndpoint,
     DefaultAnalyticsEndpoint,
     ProjectStatsEndpoint,
+    BudgetAnalyticsEndpoint,
+    BudgetCOAListEndpoint,
+    BudgetFiscalYearListEndpoint,
 )
 
 from .analytic.advance import (

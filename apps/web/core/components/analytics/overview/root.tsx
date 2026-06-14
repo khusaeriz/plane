@@ -9,6 +9,7 @@ import AnalyticsWrapper from "../analytics-wrapper";
 import TotalInsights from "../total-insights";
 import ActiveProjects from "./active-projects";
 import ProjectInsights from "./project-insights";
+import { BudgetAnalytics } from "./budget-analytics";
 
 function Overview() {
   return (
@@ -19,6 +20,8 @@ function Overview() {
           <ProjectInsights />
           <ActiveProjects />
         </div>
+        <BudgetAnalytics groupBy="chart_of_account" />
+        <BudgetAnalytics groupBy="project" />
       </div>
     </AnalyticsWrapper>
   );

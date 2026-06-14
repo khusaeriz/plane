@@ -125,6 +125,8 @@ export const ISSUE_GROUP_BY_KEY: Record<TIssueDisplayFilterOptions, keyof TIssue
   cycle: "cycle_id",
   module: "module_ids",
   team_project: "project_id",
+  fiscal_year: "fiscal_year",
+  chart_of_account: "chart_of_account",
 };
 
 export const ISSUE_FILTER_DEFAULT_DATA: Record<TIssueDisplayFilterOptions, keyof TIssue> = {
@@ -139,6 +141,8 @@ export const ISSUE_FILTER_DEFAULT_DATA: Record<TIssueDisplayFilterOptions, keyof
   assignees: "assignee_ids",
   target_date: "target_date",
   team_project: "project_id",
+  fiscal_year: "fiscal_year",
+  chart_of_account: "chart_of_account",
 };
 
 // This constant maps the order by keys to the respective issue property that the key relies on
@@ -172,6 +176,10 @@ const ISSUE_ORDERBY_KEY: Record<TIssueOrderByOptions, keyof TIssue> = {
   "-attachment_count": "attachment_count",
   sub_issues_count: "sub_issues_count",
   "-sub_issues_count": "sub_issues_count",
+  budget: "budget" as keyof TIssue,
+  "-budget": "budget" as keyof TIssue,
+  fiscal_year: "fiscal_year" as keyof TIssue,
+  "-fiscal_year": "fiscal_year" as keyof TIssue,
 };
 
 export abstract class BaseIssuesStore implements IBaseIssuesStore {

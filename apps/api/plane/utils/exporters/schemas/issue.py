@@ -118,6 +118,9 @@ class IssueExportSchema(ExportSchema):
     cycle_end_date = DateField(label="Cycle End Date")
     parent = StringField(label="Parent")
     relations = JSONField(label="Relations")
+    budget = NumberField(source="budget", label="Budget")
+    fiscal_year = StringField(source="fiscal_year", label="Fiscal Year")
+    chart_of_account = StringField(source="chart_of_account", label="Chart of Account")
 
     def prepare_id(self, i):
         return f"{i.project.identifier}-{i.sequence_id}"

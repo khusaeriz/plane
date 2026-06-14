@@ -118,6 +118,8 @@ class Project(BaseModel):
     # external_id for imports
     external_source = models.CharField(max_length=255, null=True, blank=True)
     external_id = models.CharField(max_length=255, blank=True, null=True)
+    budget_total = models.FloatField(null=True, blank=True)
+    hourly_rate = models.FloatField(null=True, blank=True)
 
     def __init__(self, *args, **kwargs):
         # Track if timezone is provided, if so, don't override it with the workspace timezone when saving
@@ -371,3 +373,27 @@ class ProjectUserProperty(ProjectBaseModel):
     def __str__(self):
         """Return properties status of the project"""
         return str(self.user)
+
+
+class ChartOfAccount(ProjectBaseModel):
+    code = models.CharField(max_length=50)
+    name = models.CharField(max_length=255)
+    description = models.TextField(blank=True)
+    category = models.CharField(max_length=10, blank=True, null=True, choices=[("OPEX", "OPEX"), ("CAPEX", "CAPEX")])
+
+    class Meta:
+        verbose_name = "Chart of Account"
+        verbose_name_plural = "Chart of Accounts"
+        db_table = "chart_of_accounts"
+        ordering = ("code",)
+        unique_together = ["project", "code", "deleted_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["project", "code"],
+                condition=Q(deleted_at__isnull=True),
+                name="chart_of_account_unique_project_code_when_deleted_at_null",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.code} - {self.name}"

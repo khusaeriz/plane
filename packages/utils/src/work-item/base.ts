@@ -310,6 +310,9 @@ export const getComputedDisplayProperties = (
   modules: displayProperties?.modules ?? true,
   cycle: displayProperties?.cycle ?? true,
   issue_type: displayProperties?.issue_type ?? true,
+  budget: displayProperties?.budget ?? true,
+  fiscal_year: displayProperties?.fiscal_year ?? true,
+  chart_of_account: displayProperties?.chart_of_account ?? true,
 });
 
 export const generateWorkItemLink = ({

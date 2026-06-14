@@ -36,6 +36,7 @@ from plane.app.views import (
     WorkspaceHomePreferenceViewSet,
     WorkspaceStickyViewSet,
     WorkspaceUserPreferenceViewSet,
+    WorkspaceChartOfAccountEndpoint,
 )
 
 
@@ -256,5 +257,15 @@ urlpatterns = [
         "workspaces/<str:slug>/sidebar-preferences/",
         WorkspaceUserPreferenceViewSet.as_view(),
         name="workspace-user-preference",
+    ),
+    path(
+        "workspaces/<str:slug>/chart-of-accounts/",
+        WorkspaceChartOfAccountEndpoint.as_view(),
+        name="workspace-chart-of-accounts",
+    ),
+    path(
+        "workspaces/<str:slug>/chart-of-accounts/<uuid:pk>/",
+        WorkspaceChartOfAccountEndpoint.as_view(),
+        name="workspace-chart-of-accounts-detail",
     ),
 ]

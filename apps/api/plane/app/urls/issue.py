@@ -31,6 +31,8 @@ from plane.app.views import (
     WorkItemDescriptionVersionEndpoint,
     IssueMetaEndpoint,
     IssueDetailIdentifierEndpoint,
+    BudgetUtilizationEndpoint,
+    IssueTimeEntryViewSet,
 )
 
 urlpatterns = [
@@ -282,5 +284,20 @@ urlpatterns = [
         "workspaces/<str:slug>/work-items/<str:project_identifier>-<str:issue_identifier>/",
         IssueDetailIdentifierEndpoint.as_view(),
         name="issue-detail-identifier",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/budget-utilization/",
+        BudgetUtilizationEndpoint.as_view(),
+        name="project-budget-utilization",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/issues/<uuid:issue_id>/time-entries/",
+        IssueTimeEntryViewSet.as_view(),
+        name="issue-time-entries",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/issues/<uuid:issue_id>/time-entries/<uuid:pk>/",
+        IssueTimeEntryViewSet.as_view(),
+        name="issue-time-entries",
     ),
 ]

@@ -15,11 +15,13 @@ import { ParentPropertyIcon } from "@plane/propel/icons";
 import type { ISearchIssueResponse, TIssue } from "@plane/types";
 // ui
 import { CustomMenu } from "@plane/ui";
+import { Input } from "@plane/ui";
 import { getDate, renderFormattedPayloadDate, getTabIndex } from "@plane/utils";
 // components
 import { CycleDropdown } from "@/components/dropdowns/cycle";
 import { DateDropdown } from "@/components/dropdowns/date";
 import { EstimateDropdown } from "@/components/dropdowns/estimate";
+import { ChartOfAccountSelect } from "@/components/dropdowns/chart-of-account";
 import { MemberDropdown } from "@/components/dropdowns/member/dropdown";
 import { ModuleDropdown } from "@/components/dropdowns/module/dropdown";
 import { PriorityDropdown } from "@/components/dropdowns/priority";
@@ -265,6 +267,63 @@ export const IssueDefaultProperties = observer(function IssueDefaultProperties(p
           )}
         />
       )}
+      <Controller
+        control={control}
+        name="budget"
+        render={({ field: { value, onChange } }) => (
+          <div className="h-7">
+            <Input
+              type="number"
+              value={value ?? ""}
+              onChange={(e) => {
+                onChange(e.target.value === "" ? null : Number(e.target.value));
+                handleFormChange();
+              }}
+              placeholder={t("budget")}
+              className="h-full w-28"
+              inputSize="xs"
+            />
+          </div>
+        )}
+      />
+      <Controller
+        control={control}
+        name="fiscal_year"
+        render={({ field: { value, onChange } }) => (
+          <div className="h-7">
+            <select
+              value={value ?? ""}
+              onChange={(e) => {
+                onChange(e.target.value || null);
+                handleFormChange();
+              }}
+              className="h-full rounded-sm border-[0.5px] border-strong bg-layer-2 px-2 text-caption-sm-regular focus:outline-none"
+            >
+              <option value="">{t("fiscal_year")}</option>
+              {Array.from({ length: 7 }, (_, i) => new Date().getFullYear() - 4 + i).map((year) => (
+                <option key={year} value={String(year)}>
+                  {year}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+      />
+      <Controller
+        control={control}
+        name="chart_of_account"
+        render={({ field: { value, onChange } }) => (
+          <div className="h-7">
+            <ChartOfAccountSelect
+              value={value ?? null}
+              onChange={(val) => {
+                onChange(val);
+                handleFormChange();
+              }}
+            />
+          </div>
+        )}
+      />
       <div className="h-7">
         {parentId ? (
           <CustomMenu

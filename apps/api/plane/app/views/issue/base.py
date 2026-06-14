@@ -450,6 +450,10 @@ class IssueViewSet(BaseViewSet):
                     "link_count",
                     "is_draft",
                     "archived_at",
+                    "budget",
+                    "fiscal_year",
+                    "chart_of_account",
+                    "actual_cost",
                     "deleted_at",
                 )
                 .first()
@@ -882,6 +886,10 @@ class IssuePaginatedViewSet(BaseViewSet):
             "link_count",
             "attachment_count",
             "sub_issues_count",
+            "budget",
+            "fiscal_year",
+            "chart_of_account",
+            "actual_cost",
         ]
 
         if str(is_description_required).lower() == "true":
@@ -1352,3 +1360,75 @@ class IssueDetailIdentifierEndpoint(BaseAPIView):
         # Serialize the issue
         serializer = IssueDetailSerializer(issue, expand=self.expand)
         return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class BudgetUtilizationEndpoint(BaseAPIView):
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST])
+    def get(self, request, slug, project_id):
+        from django.db.models import Sum
+
+        project = Project.objects.get(pk=project_id, workspace__slug=slug)
+        total_budget = project.budget_total or 0
+        allocated = Issue.issue_objects.filter(project_id=project_id).aggregate(
+            total=Sum("budget")
+        )["total"] or 0
+        actual = Issue.issue_objects.filter(project_id=project_id).aggregate(
+            total=Sum("actual_cost")
+        )["total"] or 0
+
+        return Response(
+            {
+                "total_budget": total_budget,
+                "total_allocated": allocated,
+                "total_actual": actual,
+                "remaining": total_budget - allocated if total_budget else None,
+                "utilization_percent": round((allocated / total_budget * 100), 1) if total_budget else None,
+            },
+            status=status.HTTP_200_OK,
+        )
+
+
+class IssueTimeEntryViewSet(BaseAPIView):
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST])
+    def get(self, request, slug, project_id, issue_id):
+        from plane.db.models import IssueTimeEntry
+        from plane.app.serializers import IssueTimeEntrySerializer
+
+        entries = IssueTimeEntry.objects.filter(
+            workspace__slug=slug,
+            project_id=project_id,
+            issue_id=issue_id,
+        ).select_related("user")
+        serializer = IssueTimeEntrySerializer(entries, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
+    def post(self, request, slug, project_id, issue_id):
+        from plane.db.models import IssueTimeEntry
+        from plane.app.serializers import IssueTimeEntrySerializer
+
+        serializer = IssueTimeEntrySerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save(
+                workspace_id=Project.objects.get(pk=project_id).workspace_id,
+                project_id=project_id,
+                issue_id=issue_id,
+                user=request.user,
+                created_by=request.user,
+                updated_by=request.user,
+            )
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
+    def delete(self, request, slug, project_id, issue_id, pk=None):
+        from plane.db.models import IssueTimeEntry
+
+        entry = IssueTimeEntry.objects.get(
+            workspace__slug=slug,
+            project_id=project_id,
+            issue_id=issue_id,
+            pk=pk,
+        )
+        entry.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)

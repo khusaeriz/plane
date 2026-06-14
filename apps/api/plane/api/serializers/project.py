@@ -92,6 +92,8 @@ class ProjectCreateSerializer(BaseSerializer):
             "external_id",
             "is_issue_type_enabled",
             "is_time_tracking_enabled",
+            "budget_total",
+            "hourly_rate",
         ]
 
         read_only_fields = [

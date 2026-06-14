@@ -3,6 +3,7 @@
 # See the LICENSE file for details.
 
 from django.urls import path
+from django.views.decorators.csrf import csrf_exempt
 
 from .views import (
     CSRFTokenEndpoint,
@@ -48,13 +49,13 @@ from .views import (
 
 urlpatterns = [
     # credentials
-    path("sign-in/", SignInAuthEndpoint.as_view(), name="sign-in"),
-    path("sign-up/", SignUpAuthEndpoint.as_view(), name="sign-up"),
-    path("spaces/sign-in/", SignInAuthSpaceEndpoint.as_view(), name="space-sign-in"),
-    path("spaces/sign-up/", SignUpAuthSpaceEndpoint.as_view(), name="space-sign-up"),
+    path("sign-in/", csrf_exempt(SignInAuthEndpoint.as_view()), name="sign-in"),
+    path("sign-up/", csrf_exempt(SignUpAuthEndpoint.as_view()), name="sign-up"),
+    path("spaces/sign-in/", csrf_exempt(SignInAuthSpaceEndpoint.as_view()), name="space-sign-in"),
+    path("spaces/sign-up/", csrf_exempt(SignUpAuthSpaceEndpoint.as_view()), name="space-sign-up"),
     # signout
-    path("sign-out/", SignOutAuthEndpoint.as_view(), name="sign-out"),
-    path("spaces/sign-out/", SignOutAuthSpaceEndpoint.as_view(), name="space-sign-out"),
+    path("sign-out/", csrf_exempt(SignOutAuthEndpoint.as_view()), name="sign-out"),
+    path("spaces/sign-out/", csrf_exempt(SignOutAuthSpaceEndpoint.as_view()), name="space-sign-out"),
     # csrf token
     path("get-csrf-token/", CSRFTokenEndpoint.as_view(), name="get_csrf_token"),
     # Magic sign in

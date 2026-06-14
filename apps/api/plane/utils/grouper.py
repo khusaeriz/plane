@@ -127,6 +127,9 @@ def issue_on_results(
         "is_draft",
         "archived_at",
         "state__group",
+        "budget",
+        "fiscal_year",
+        "chart_of_account",
     ]
 
     if group_by in FIELD_MAPPER:
@@ -208,10 +211,21 @@ def issue_group_values(
             return list(queryset)
 
     if field == "created_by":
-        queryset = queryset.values_list("created_by", flat=True).distinct()
+        queryset = Issue.objects.filter(workspace__slug=slug).values_list("created_by_id", flat=True).distinct()
         if project_id:
             return list(queryset.filter(project_id=project_id))
-        else:
-            return list(queryset)
+        return list(queryset)
+
+    if field == "fiscal_year":
+        queryset = queryset.values_list("fiscal_year", flat=True).distinct()
+        if project_id:
+            return list(queryset.filter(project_id=project_id))
+        return list(queryset)
+
+    if field == "chart_of_account":
+        queryset = queryset.values_list("chart_of_account", flat=True).distinct()
+        if project_id:
+            return list(queryset.filter(project_id=project_id))
+        return list(queryset)
 
     return []

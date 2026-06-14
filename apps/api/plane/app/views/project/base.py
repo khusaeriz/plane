@@ -189,6 +189,8 @@ class ProjectViewSet(BaseViewSet):
             "updated_at",
             "created_by",
             "updated_by",
+            "budget_total",
+            "hourly_rate",
         )
 
         if WorkspaceMember.objects.filter(
@@ -569,3 +571,59 @@ class DeployBoardViewSet(BaseViewSet):
 
         serializer = DeployBoardSerializer(project_deploy_board)
         return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class ChartOfAccountEndpoint(BaseAPIView):
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST])
+    def get(self, request, slug, project_id):
+        from plane.db.models import ChartOfAccount
+
+        accounts = ChartOfAccount.objects.filter(
+            workspace__slug=slug,
+            project_id=project_id,
+        ).values("id", "code", "name", "description")
+        return Response(list(accounts), status=status.HTTP_200_OK)
+
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
+    def post(self, request, slug, project_id):
+        from plane.db.models import ChartOfAccount, Project
+
+        project = Project.objects.get(pk=project_id)
+        account = ChartOfAccount.objects.create(
+            code=request.data.get("code"),
+            name=request.data.get("name"),
+            description=request.data.get("description", ""),
+            project=project,
+            workspace=project.workspace,
+            created_by=request.user,
+            updated_by=request.user,
+        )
+        return Response(
+            {"id": account.id, "code": account.code, "name": account.name, "description": account.description},
+            status=status.HTTP_201_CREATED,
+        )
+
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
+    def patch(self, request, slug, project_id, pk=None):
+        from plane.db.models import ChartOfAccount
+
+        account = ChartOfAccount.objects.get(workspace__slug=slug, project_id=project_id, pk=pk)
+        if "code" in request.data:
+            account.code = request.data["code"]
+        if "name" in request.data:
+            account.name = request.data["name"]
+        if "description" in request.data:
+            account.description = request.data["description"]
+        account.save(update_fields=[k for k in ["code", "name", "description"] if k in request.data])
+        return Response(
+            {"id": account.id, "code": account.code, "name": account.name, "description": account.description},
+            status=status.HTTP_200_OK,
+        )
+
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
+    def delete(self, request, slug, project_id, pk=None):
+        from plane.db.models import ChartOfAccount
+
+        account = ChartOfAccount.objects.get(workspace__slug=slug, project_id=project_id, pk=pk)
+        account.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
