@@ -128,6 +128,7 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
     handlePropertyValuesValidation,
     handleCreateUpdatePropertyValues,
     handleTemplateChange,
+    issuePropertyValues,
   } = useIssueModal();
   const { isMobile } = usePlatformOS();
   const { moveIssue } = useWorkspaceDraftIssues();
@@ -247,6 +248,16 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
           description_html: formData.description_html ?? "<p></p>",
           type_id: getValues<"type_id">("type_id"),
         };
+
+    // include custom property values
+    const cpValues = issuePropertyValues as Record<string, string>;
+    const cpKeys = Object.keys(cpValues).filter((k) => cpValues[k] !== "");
+    if (cpKeys.length > 0) {
+      (submitData as any).custom_property_values = cpKeys.map((property) => ({
+        property,
+        value: cpValues[property],
+      }));
+    }
 
     // this condition helps to move the issues from draft to project issues
     if (formData.hasOwnProperty("is_draft")) submitData.is_draft = formData.is_draft;

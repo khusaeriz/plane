@@ -26,6 +26,8 @@ from plane.db.models import (
     State,
     User,
     EstimatePoint,
+    CustomPropertyDefinition,
+    IssueCustomPropertyValue,
 )
 from plane.utils.content_validator import (
     validate_html_content,
@@ -37,6 +39,7 @@ from .cycle import CycleLiteSerializer, CycleSerializer
 from .module import ModuleLiteSerializer, ModuleSerializer
 from .state import StateLiteSerializer
 from .user import UserLiteSerializer
+from .custom_property import CustomPropertyValueSerializer, IssueCustomPropertyValueSerializer
 
 # Django imports
 from django.core.exceptions import ValidationError
@@ -65,6 +68,10 @@ class IssueSerializer(BaseSerializer):
     )
     type_id = serializers.PrimaryKeyRelatedField(
         source="type", queryset=IssueType.objects.all(), required=False, allow_null=True
+    )
+
+    custom_property_values = CustomPropertyValueSerializer(
+        many=True, required=False
     )
 
     class Meta:
@@ -151,6 +158,7 @@ class IssueSerializer(BaseSerializer):
     def create(self, validated_data):
         assignees = validated_data.pop("assignees", None)
         labels = validated_data.pop("labels", None)
+        custom_property_values = validated_data.pop("custom_property_values", None)
 
         project_id = self.context["project_id"]
         workspace_id = self.context["workspace_id"]
@@ -229,11 +237,25 @@ class IssueSerializer(BaseSerializer):
             except IntegrityError:
                 pass
 
+        if custom_property_values is not None and len(custom_property_values):
+            for cpv in custom_property_values:
+                property_id = cpv.get("property")
+                value = cpv.get("value")
+                if property_id:
+                    IssueCustomPropertyValue.objects.create(
+                        issue=issue,
+                        property_id=property_id,
+                        value=value,
+                        project_id=project_id,
+                        workspace_id=workspace_id,
+                    )
+
         return issue
 
     def update(self, instance, validated_data):
         assignees = validated_data.pop("assignees", None)
         labels = validated_data.pop("labels", None)
+        custom_property_values = validated_data.pop("custom_property_values", None)
 
         # Related models
         project_id = instance.project_id
@@ -283,6 +305,20 @@ class IssueSerializer(BaseSerializer):
             except IntegrityError:
                 pass
 
+        if custom_property_values is not None:
+            IssueCustomPropertyValue.objects.filter(issue=instance).delete()
+            for cpv in custom_property_values:
+                property_id = cpv.get("property")
+                value = cpv.get("value")
+                if property_id:
+                    IssueCustomPropertyValue.objects.create(
+                        issue=instance,
+                        property_id=property_id,
+                        value=value,
+                        project_id=project_id,
+                        workspace_id=workspace_id,
+                    )
+
         # Time updation occues even when other related models are updated
         instance.updated_at = timezone.now()
         return super().update(instance, validated_data)
@@ -316,6 +352,10 @@ class IssueSerializer(BaseSerializer):
                 data["labels"] = [
                     str(label) for label in IssueLabel.objects.filter(issue=instance).values_list("label_id", flat=True)
                 ]
+
+        if "custom_property_values" in self.fields:
+            values = IssueCustomPropertyValue.objects.filter(issue=instance).select_related("property")
+            data["custom_property_values"] = IssueCustomPropertyValueSerializer(values, many=True).data
 
         return data
 

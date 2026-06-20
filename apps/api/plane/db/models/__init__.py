@@ -89,4 +89,5 @@ from .device import Device, DeviceSession
 
 from .sticky import Sticky
 
+from .custom_property import CustomPropertyDefinition, IssueCustomPropertyValue
 from .description import Description, DescriptionVersion

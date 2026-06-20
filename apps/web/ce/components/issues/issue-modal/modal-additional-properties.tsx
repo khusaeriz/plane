@@ -1,8 +1,7 @@
-/**
- * Copyright (c) 2023-present Plane Software, Inc. and contributors
- * SPDX-License-Identifier: AGPL-3.0-only
- * See the LICENSE file for details.
- */
+import { observer } from "mobx-react";
+import type { ICustomPropertyValueInput } from "@plane/types";
+import { CustomPropertiesSection } from "@/components/custom-properties/custom-properties-section";
+import { useIssueModal } from "@/hooks/context/use-issue-modal";
 
 export type TWorkItemModalAdditionalPropertiesProps = {
   isDraft?: boolean;
@@ -11,6 +10,29 @@ export type TWorkItemModalAdditionalPropertiesProps = {
   workspaceSlug: string;
 };
 
-export function WorkItemModalAdditionalProperties(_props: TWorkItemModalAdditionalPropertiesProps) {
-  return null;
-}
+export const WorkItemModalAdditionalProperties = observer(function WorkItemModalAdditionalProperties({
+  projectId,
+  workspaceSlug,
+}: TWorkItemModalAdditionalPropertiesProps) {
+  const { issuePropertyValues, setIssuePropertyValues } = useIssueModal();
+
+  if (!projectId) return null;
+
+  const handleChange = (propertyId: string, input: ICustomPropertyValueInput) => {
+    setIssuePropertyValues((prev) => ({
+      ...prev,
+      [propertyId]: input.value ?? "",
+    }));
+  };
+
+  return (
+    <div className="px-4 pb-3">
+      <CustomPropertiesSection
+        workspaceSlug={workspaceSlug}
+        projectId={projectId}
+        values={issuePropertyValues as Record<string, string>}
+        onChange={handleChange}
+      />
+    </div>
+  );
+});

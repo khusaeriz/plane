@@ -3,12 +3,13 @@
 # See the LICENSE file for details.
 
 import copy
+import re
 
 from django.db import models
 from django.db.models import Q
 from django_filters import FilterSet, filters
 
-from plane.db.models import Issue
+from plane.db.models import Issue, CustomPropertyDefinition, IssueCustomPropertyValue
 
 
 class UUIDInFilter(filters.BaseInFilter, filters.UUIDFilter):
@@ -167,6 +168,77 @@ class IssueFilterSet(BaseFilterSet):
             "is_draft": ["exact"],
             "priority": ["exact", "in"],
         }
+
+    _custom_property = filters.CharFilter(method="filter_custom_property")
+
+    CUSTOM_PROPERTY_KEY_PATTERN = re.compile(r"^custom_property_([a-f0-9-]+)$")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._inject_custom_property_filters()
+
+    def _inject_custom_property_filters(self):
+        if not self.data:
+            return
+
+        processed_ids = set()
+        for key in list(self.data.keys()):
+            base_key = key.split("__")[0]
+            if not base_key.startswith("custom_property_"):
+                continue
+
+            prop_id = base_key.replace("custom_property_", "")
+            if prop_id in processed_ids:
+                continue
+            processed_ids.add(prop_id)
+
+            if not self.CUSTOM_PROPERTY_KEY_PATTERN.match(base_key):
+                continue
+
+            self.filters[f"{base_key}__exact"] = filters.CharFilter(
+                field_name=base_key,
+                method=self._make_custom_property_filter(prop_id, "exact"),
+            )
+            self.filters[f"{base_key}__in"] = CharInFilter(
+                field_name=base_key,
+                method=self._make_custom_property_filter(prop_id, "in"),
+            )
+            self.filters[f"{base_key}__range"] = filters.CharFilter(
+                field_name=base_key,
+                method=self._make_custom_property_filter(prop_id, "range"),
+            )
+
+        if processed_ids:
+            self.form_class = self.get_form_class()
+
+    def _make_custom_property_filter(self, property_id, operator):
+        def filter_method(queryset, name, value):
+            try:
+                from uuid import UUID
+                UUID(property_id)
+            except (ValueError, AttributeError):
+                return Q()
+
+            values_q = IssueCustomPropertyValue.objects.filter(property_id=property_id)
+
+            if operator == "exact":
+                values_q = values_q.filter(value__exact=str(value) if value is not None else None)
+            elif operator == "in":
+                if isinstance(value, (list, tuple)):
+                    values_q = values_q.filter(value__in=[str(v) for v in value])
+                else:
+                    values_q = values_q.filter(value__in=[str(value)])
+            elif operator == "range":
+                if isinstance(value, (list, tuple)) and len(value) == 2:
+                    values_q = values_q.filter(value__gte=str(value[0]), value__lte=str(value[1]))
+
+            issue_ids = values_q.values_list("issue_id", flat=True)
+            return Q(id__in=issue_ids)
+
+        return filter_method
+
+    def filter_custom_property(self, queryset, name, value):
+        return Q()
 
     def filter_is_archived(self, queryset, name, value):
         """

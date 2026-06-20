@@ -11,6 +11,7 @@ import type { TIssueAttachment } from "./issue_attachment";
 import type { TIssueLink } from "./issue_link";
 import type { TIssueReaction, IIssuePublicReaction, IPublicVote } from "./issue_reaction";
 import type { TIssueRelationTypes } from "./issue_relation";
+import type { IIssueCustomPropertyValue } from "../custom-properties";
 
 export enum EIssueLayoutTypes {
   LIST = "list",
@@ -77,6 +78,7 @@ export type TBaseIssue = {
   is_draft: boolean;
   is_epic?: boolean;
   is_intake?: boolean;
+  custom_property_values?: IIssueCustomPropertyValue[];
 };
 
 type IssueRelation = {

@@ -137,6 +137,9 @@ class ComplexFilterBackend(filters.BaseFilterBackend):
         Returns:
             The transformed field name to validate against the FilterSet
         """
+        base_key = field_name.split("__")[0]
+        if base_key.startswith("custom_property_"):
+            return "_custom_property"
         return field_name
 
     def _extract_field_names(self, filter_data):

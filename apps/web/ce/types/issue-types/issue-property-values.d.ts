@@ -1,2 +1,4 @@
-export type TIssuePropertyValues = object;
-export type TIssuePropertyValueErrors = object;
+import type { ICustomPropertyValueInput } from "@plane/types";
+
+export type TIssuePropertyValues = Record<string, string>;
+export type TIssuePropertyValueErrors = Record<string, string>;

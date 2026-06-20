@@ -63,4 +63,9 @@ from .asset import (
 )
 from .invite import WorkspaceInviteSerializer
 from .member import ProjectMemberSerializer
+from .custom_property import (
+    CustomPropertyDefinitionSerializer,
+    CustomPropertyValueSerializer,
+    IssueCustomPropertyValueSerializer,
+)
 from .sticky import StickySerializer
